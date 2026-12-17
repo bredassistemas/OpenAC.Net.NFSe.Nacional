@@ -109,7 +109,7 @@ public class TestDANFSePDF
     [Test]
     public async Task ReimpressaoXml_LayoutAntigoELayoutNovo101_CarregaEGeraPdfValido()
     {
-        // 1. Nota no layout antigo 1.01 (Produção, NT 004: vCalcDR, vCalcReeRepRes, finNFSe dentro de IBSCBS, gIBSCBS em trib)
+        // 1. Nota no layout antigo 1.01 (Produção NT 004: vCalcDR, vCalcReeRepRes, finNFSe dentro de IBSCBS, gIBSCBS em trib)
         var notaAntiga = CriarNotaExemplo();
         notaAntiga.Versao = "1.01";
         notaAntiga.Informacoes.Dps.Versao = VersaoNFSe.Ve101;
@@ -171,7 +171,7 @@ public class TestDANFSePDF
         var pdfAntigo = OpenDANFSeNacional.GerarPDF(notaAntigaRecarregada);
         await Assert.That(Encoding.ASCII.GetString(pdfAntigo, 0, 4)).IsEqualTo("%PDF");
 
-        // 2. Nota no layout novo 1.01 (Homologação, NT 009: vCalcAjusteBCISSQN, vCalcAjusteBCIBSCBS, finNFSe em infDPS, CST direto em trib)
+        // 2. Nota no layout novo 1.01 (Homologação: vCalcAjusteBCISSQN, vCalcAjusteBCIBSCBS, finNFSe em infDPS, CST direto em trib)
         var notaNova = CriarNotaExemplo();
         notaNova.Versao = "1.01";
         notaNova.Informacoes.Dps.Versao = VersaoNFSe.Ve101;

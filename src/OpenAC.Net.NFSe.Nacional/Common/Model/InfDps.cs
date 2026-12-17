@@ -46,11 +46,9 @@ public sealed partial class InfDps : DFeParentItem<InfDps, Dps>
     #region Fields
 
     private RTCFinNFSe finalidadeNFSe = RTCFinNFSe.Regular;
-    private ServicoNFSe servico = null!;
     private RTCInfoIBSCBS? ibscbs;
     private RTCIndDest? indicadorDestinatario;
     private RTCInfoDest? destinatario;
-    private ValoresDps valores = null!;
 
     #endregion Fields
 
@@ -70,16 +68,15 @@ public sealed partial class InfDps : DFeParentItem<InfDps, Dps>
     #region Properties
 
     /// <summary>
-    /// Indica se deve utilizar o novo layout 1.01 (NT 009), que só a Homologação aceita. Em Produção a NT 009
-    /// entrou em 07/12/2026 como versão 1.02 em endpoints novos, e o endpoint 1.01 continua no layout da NT 004.
+    /// Indica se o documento utiliza o leiaute da NT 009, incluindo a revisão de testes da versão 1.01.
     /// </summary>
     [DFeIgnore]
-    internal bool UsarLayoutNovo101 =>
-        (Parent?.Versao ?? VersaoNFSe.Ve100) == VersaoNFSe.Ve101 &&
-        TipoAmbiente == DFeTipoAmbiente.Homologacao;
+    internal bool UsarLeiauteNt009 =>
+        Parent?.Versao == VersaoNFSe.Ve102 ||
+        (Parent?.Versao == VersaoNFSe.Ve101 && TipoAmbiente == DFeTipoAmbiente.Homologacao);
 
     [DFeIgnore]
-    internal bool UsarLayoutRelease2 => !UsarLayoutMunicipal && UsarLayoutNovo101;
+    internal bool UsarLeiauteNacionalNt009 => !UsarLayoutMunicipal && UsarLeiauteNt009;
 
     [DFeIgnore]
     internal bool UsarLayoutMunicipal { get; set; }
@@ -226,15 +223,15 @@ public sealed partial class InfDps : DFeParentItem<InfDps, Dps>
     [DFeElement("serv", Ocorrencia = Ocorrencia.Obrigatoria)]
     public ServicoNFSe Servico
     {
-        get => servico;
+        get;
         set
         {
-            if (servico == value) return;
-            servico = value;
-            if (servico != null && servico.Parent != this)
-                servico.Parent = this;
+            if (field == value) return;
+            field = value;
+            if (field != null && field.Parent != this)
+                field.Parent = this;
         }
-    }
+    } = null!;
 
     /// <summary>
     /// Valores da DPS.
@@ -242,14 +239,14 @@ public sealed partial class InfDps : DFeParentItem<InfDps, Dps>
     [DFeElement("valores", Ocorrencia = Ocorrencia.Obrigatoria)]
     public ValoresDps Valores
     {
-        get => valores;
+        get;
         set
         {
-            valores = value;
-            if (valores != null)
-                valores.Parent = this;
+            field = value;
+            if (field != null)
+                field.Parent = this;
         }
-    }
+    } = null!;
 
     /// <summary>
     /// Grupo de informações declaradas pelo emitente referentes ao IBS e à CBS
@@ -285,11 +282,11 @@ public sealed partial class InfDps : DFeParentItem<InfDps, Dps>
         _ => Prestador
     };
 
-    internal bool ShouldSerializeFinalidadeNFSe() => UsarLayoutNovo101;
+    internal bool ShouldSerializeFinalidadeNFSe() => UsarLeiauteNt009;
 
-    internal bool ShouldSerializeIndicadorDestinatarioXml() => UsarLayoutRelease2;
+    internal bool ShouldSerializeIndicadorDestinatarioXml() => UsarLeiauteNacionalNt009;
 
-    internal bool ShouldSerializeDestinatario() => UsarLayoutRelease2;
+    internal bool ShouldSerializeDestinatario() => UsarLeiauteNacionalNt009;
 
     #endregion Methods
 }
